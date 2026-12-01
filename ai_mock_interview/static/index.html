@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Mock Interview Platform</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <button id="brand-btn" class="brand" type="button">
+        <span class="brand-badge">AI</span>
+        <span class="brand-text">MockInterview</span>
+      </button>
+
+      <nav id="app-nav-links" class="nav-links hidden" aria-label="Primary navigation">
+        <button class="nav-link active" data-nav="dashboard" type="button">Dashboard</button>
+        <button class="nav-link" data-nav="questions" type="button">Questions (PYQ)</button>
+        <button class="nav-link" data-nav="quiz" type="button">Tech Quiz</button>
+        <button class="nav-link" data-nav="upgrade" type="button">Upgrade</button>
+        <button class="nav-link" data-nav="howit" type="button">How It Works</button>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="ai-mode-badge" class="pill pill-muted">Loading...</span>
+        <button id="theme-toggle" class="btn btn-ghost btn-sm" type="button" title="Toggle dark/light theme">Theme</button>
+        <span id="user-badge" class="pill pill-primary hidden"></span>
+        <button id="open-settings-btn" class="btn btn-outline btn-sm hidden" type="button">Settings</button>
+        <button id="logout-btn" class="btn btn-ghost btn-sm hidden" type="button">Log Out</button>
+        <button id="header-login-btn" class="btn btn-primary btn-sm" type="button">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+    <!-- VIEW: LOGIN / SIGN UP -->
+    <section id="view-auth" class="view active">
+      <div class="auth-layout">
+        <div class="auth-showcase">
+          <span class="eyebrow">AI-Powered Career Prep</span>
+          <h1>Practice Real Tech Interviews with AI Feedback</h1>
+          <p class="muted">
+            Prepare for your next role with tailored interview questions, instant 10-point scoring,
+            company-specific question banks, and interactive CS &amp; Python quizzes.
+          </p>
+          <div class="auth-highlights">
+            <div class="highlight-item">
+              <strong>Personalized Mock Interviews</strong>
+              <span>5 role- and experience-tailored questions generated in seconds.</span>
+            </div>
+            <div class="highlight-item">
+              <strong>Voice, Webcam &amp; Read-Aloud</strong>
+              <span>Simulate live video interviews directly inside your browser.</span>
+            </div>
+            <div class="highlight-item">
+              <strong>Detailed Rubric &amp; Model Answers</strong>
+              <span>Compare your answers side-by-side with actionable feedback.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Log In</button>
+            <button id="tab-signup" class="auth-tab" type="button" role="tab" aria-selected="false">Create Account</button>
+          </div>
+
+          <div id="auth-error-box" class="feedback-callout bad hidden" role="alert"></div>
+
+          <!-- LOGIN FORM -->
+          <form id="login-form" class="form-stack mt-md">
+            <div>
+              <label class="field-label" for="login-email">Email Address</label>
+              <input id="login-email" type="email" required autocomplete="email" placeholder="you@example.com">
+            </div>
+            <div>
+              <label class="field-label" for="login-password">Password</label>
+              <div class="password-row">
+                <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+                <button class="btn btn-ghost btn-sm toggle-pw" data-target="login-password" type="button">Show</button>
+              </div>
+            </div>
+            <button id="login-submit-btn" class="btn btn-primary" type="submit">Log In</button>
+          </form>
+
+          <!-- SIGNUP FORM -->
+          <form id="signup-form" class="form-stack mt-md hidden">
+            <div>
+              <label class="field-label" for="signup-name">Full Name</label>
+              <input id="signup-name" type="text" required autocomplete="name" placeholder="Alex Johnson">
+            </div>
+            <div>
+              <label class="field-label" for="signup-email">Email Address</label>
+              <input id="signup-email" type="email" required autocomplete="email" placeholder="alex@example.com">
+            </div>
+            <div>
+              <label class="field-label" for="signup-password">Password (min 6 characters)</label>
+              <div class="password-row">
+                <input id="signup-password" type="password" minlength="6" required autocomplete="new-password" placeholder="Create a password">
+                <button class="btn btn-ghost btn-sm toggle-pw" data-target="signup-password" type="button">Show</button>
+              </div>
+            </div>
+            <button id="signup-submit-btn" class="btn btn-primary" type="submit">Create Account</button>
+          </form>
+
+          <div class="auth-divider"><span>or</span></div>
+          <button id="demo-login-btn" class="btn btn-outline full-width" type="button">
+            Continue with Demo Account
+          </button>
+          <p class="muted demo-hint">Demo credentials: <code>demo@ai-interview.local</code> / <code>demo1234</code></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: DASHBOARD -->
+    <section id="view-dashboard" class="view">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">AI-Powered Career Prep</span>
+          <h1>Ace Your Next Tech Interview</h1>
+          <p>
+            Generate role-specific mock interviews, practice answers via text or voice,
+            receive instant AI feedback with a 10-point rubric, and drill company-specific question banks.
+          </p>
+          <div class="hero-cta">
+            <button id="hero-start-btn" class="btn btn-primary" type="button">+ Start New Mock Interview</button>
+            <button class="btn btn-outline" data-nav="howit" type="button">How It Works</button>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Mock Interviews</span>
+            <strong id="stat-interviews" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Question Banks</span>
+            <strong id="stat-qbanks" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Quiz XP</span>
+            <strong id="stat-points" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Quiz Hearts</span>
+            <strong id="stat-hearts" class="stat-value">5</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h2>Dashboard</h2>
+          <p class="muted">Create and start your AI mock interview sessions</p>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <button id="add-interview-card" class="add-card" type="button">
+          <span class="add-plus">+</span>
+          <span>Add New Interview</span>
+        </button>
+      </div>
+
+      <div class="section-header mt-lg">
+        <h3>Previous Mock Interviews</h3>
+      </div>
+      <div id="interview-list" class="cards-grid"></div>
+    </section>
+
+    <!-- VIEW: INTERVIEW SESSION -->
+    <section id="view-interview" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn btn-ghost btn-sm" data-nav="dashboard" type="button">&larr; Back to Dashboard</button>
+          <h2 id="session-title" class="mt-sm">Mock Interview Session</h2>
+          <p id="session-meta" class="muted"></p>
+        </div>
+        <button id="finish-interview-btn" class="btn btn-primary" type="button">End Interview &amp; View Feedback</button>
+      </div>
+
+      <div class="interview-layout">
+        <div class="panel">
+          <div id="question-tabs" class="question-tabs"></div>
+          <div class="question-box">
+            <div class="question-header-row">
+              <span id="active-q-badge" class="pill pill-primary">Question #1</span>
+              <button id="tts-btn" class="btn btn-outline btn-sm" type="button">Read Aloud</button>
+            </div>
+            <p id="active-question-text" class="question-text"></p>
+          </div>
+          <div class="info-note">
+            <strong>Tip:</strong> Answer clearly using concrete technical details and outcomes (at least 11 characters). Submit each answer to get instant AI scoring &amp; feedback.
+          </div>
+          <div id="instant-feedback-box" class="feedback-callout hidden"></div>
+        </div>
+
+        <div class="panel">
+          <div class="webcam-frame">
+            <video id="webcam-video" autoplay muted playsinline class="hidden"></video>
+            <div id="webcam-placeholder" class="webcam-placeholder">
+              <div class="cam-icon">CAM</div>
+              <p>Webcam preview is off. Enable it to simulate a real video interview.</p>
+            </div>
+          </div>
+
+          <div class="button-row mt-sm">
+            <button id="webcam-toggle-btn" class="btn btn-outline btn-sm" type="button">Enable WebCam</button>
+            <button id="voice-record-btn" class="btn btn-outline btn-sm" type="button">Record Voice Answer</button>
+          </div>
+
+          <label class="field-label mt-md" for="answer-textarea">Your Answer</label>
+          <textarea id="answer-textarea" rows="6" placeholder="Type your interview response here (or click Record Voice Answer)..."></textarea>
+
+          <div class="button-row between mt-sm">
+            <div class="button-row">
+              <button id="prev-q-btn" class="btn btn-ghost btn-sm" type="button">Previous</button>
+              <button id="next-q-btn" class="btn btn-ghost btn-sm" type="button">Next Question</button>
+            </div>
+            <button id="submit-answer-btn" class="btn btn-primary" type="button">Save &amp; Evaluate Answer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: FEEDBACK REPORT -->
+    <section id="view-feedback" class="view">
+      <div class="section-header">
+        <div>
+          <button class="btn btn-ghost btn-sm" data-nav="dashboard" type="button">&larr; Go Home</button>
+          <h2 class="congrats mt-sm">Congratulations!</h2>
+          <p class="muted">Here is your detailed interview performance and AI feedback</p>
+        </div>
+        <div class="score-badge-card">
+          <span class="muted">Overall Rating</span>
+          <strong id="overall-rating-value" class="score-big">0/10</strong>
+        </div>
+      </div>
+
+      <p id="feedback-meta" class="muted mb-md"></p>
+      <div id="feedback-list" class="accordion-stack"></div>
+    </section>
+
+    <!-- VIEW: QUESTION BANK (PYQ) -->
+    <section id="view-questions" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Question Bank (PYQ)</h2>
+          <p class="muted">Generate and review company-specific &amp; domain interview questions</p>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <button id="add-qbank-card" class="add-card" type="button">
+          <span class="add-plus">+</span>
+          <span>Add New Questions</span>
+        </button>
+      </div>
+
+      <div class="section-header mt-lg">
+        <h3>Saved Question Sets</h3>
+      </div>
+      <div id="qbank-list" class="cards-grid"></div>
+
+      <div id="qbank-detail-panel" class="panel mt-lg hidden">
+        <div class="section-header">
+          <div>
+            <h3 id="qbank-detail-title">Question Set</h3>
+            <p id="qbank-detail-meta" class="muted"></p>
+          </div>
+          <button id="close-qbank-detail" class="btn btn-ghost btn-sm" type="button">Close</button>
+        </div>
+        <div id="qbank-detail-items" class="accordion-stack mt-sm"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: TECH PRACTICE QUIZ (DUOGAME) -->
+    <section id="view-quiz" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Tech Practice Quiz</h2>
+          <p class="muted">Master core CS, System Design, and Python concepts</p>
+        </div>
+        <div class="quiz-hud">
+          <span class="pill pill-primary">XP: <strong id="quiz-points">0</strong></span>
+          <span class="pill pill-danger">Hearts: <strong id="quiz-hearts">5</strong>/5</span>
+          <button id="refill-hearts-btn" class="btn btn-outline btn-sm" type="button">Refill Hearts</button>
+        </div>
+      </div>
+
+      <div id="course-selector" class="cards-grid mb-md"></div>
+
+      <div id="quiz-stage" class="panel">
+        <div class="question-header-row">
+          <span id="quiz-unit-label" class="pill pill-muted">Course</span>
+          <span id="quiz-counter" class="muted"></span>
+        </div>
+        <h3 id="quiz-question-text" class="mt-sm"></h3>
+        <div id="quiz-options" class="quiz-options mt-md"></div>
+        <div id="quiz-result-banner" class="feedback-callout hidden mt-md"></div>
+        <div class="button-row mt-md">
+          <button id="quiz-next-btn" class="btn btn-primary hidden" type="button">Next Challenge</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: UPGRADE -->
+    <section id="view-upgrade" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Plans &amp; Upgrade</h2>
+          <p class="muted">Choose the practice plan that fits your interview prep</p>
+        </div>
+      </div>
+      <div class="pricing-grid">
+        <div class="panel pricing-card">
+          <span class="pill pill-muted">Free</span>
+          <h3 class="mt-sm">$0 <span class="muted">/ month</span></h3>
+          <ul class="feature-list">
+            <li>Create Mock Interviews</li>
+            <li>AI Feedback &amp; 10-Point Scoring</li>
+            <li>Company Question Bank (PYQ)</li>
+            <li>Tech Practice Quiz Mode</li>
+          </ul>
+          <button class="btn btn-outline" data-nav="dashboard" type="button">Current Plan</button>
+        </div>
+        <div class="panel pricing-card featured">
+          <span class="pill pill-primary">Pro</span>
+          <h3 class="mt-sm">$7.99 <span class="muted">/ month</span></h3>
+          <ul class="feature-list">
+            <li>Everything in Free</li>
+            <li>Unlimited Gemini 2.5 Flash Practice</li>
+            <li>Full Interview History &amp; Analytics</li>
+            <li>Priority Feature Access</li>
+          </ul>
+          <button id="pro-plan-btn" class="btn btn-primary" type="button">Activate Local Pro</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: HOW IT WORKS & CONTACT -->
+    <section id="view-howit" class="view">
+      <div class="section-header">
+        <div>
+          <h2>How It Works</h2>
+          <p class="muted">Three simple steps to sharpen your interview performance</p>
+        </div>
+      </div>
+
+      <div class="accordion-stack">
+        <details class="accordion-item" open>
+          <summary>Step 1: Prepare for the Interview</summary>
+          <div class="accordion-body">
+            Choose "+ Add New Interview" and enter your target job role, tech stack/description, and years of experience.
+          </div>
+        </details>
+        <details class="accordion-item">
+          <summary>Step 2: Start the AI Interview</summary>
+          <div class="accordion-body">
+            Answer 5 tailored questions using text or browser speech recognition, with optional webcam and text-to-speech playback.
+          </div>
+        </details>
+        <details class="accordion-item">
+          <summary>Step 3: Receive Detailed Feedback &amp; Grade</summary>
+          <div class="accordion-body">
+            Each response is rated out of 10 with actionable improvement tips and compared against a model answer.
+          </div>
+        </details>
+      </div>
+
+      <div class="panel mt-lg">
+        <h3>Contact / Newsletter</h3>
+        <p class="muted">Send feedback or subscribe to updates (saved locally in SQLite).</p>
+        <form id="newsletter-form" class="form-stack mt-sm">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="nl-name">Name</label>
+              <input id="nl-name" type="text" required placeholder="Your name">
+            </div>
+            <div>
+              <label class="field-label" for="nl-email">Email</label>
+              <input id="nl-email" type="email" required placeholder="you@example.com">
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="nl-message">Message</label>
+            <textarea id="nl-message" rows="3" required placeholder="Share feedback or ideas..."></textarea>
+          </div>
+          <div>
+            <button class="btn btn-primary" type="submit">Send Message</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- DIALOG: NEW MOCK INTERVIEW -->
+  <dialog id="new-interview-dialog" class="modal">
+    <form id="new-interview-form" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3>Tell us more about your job interview</h3>
+        <button class="btn btn-ghost btn-sm" type="button" data-close-dialog="new-interview-dialog">&times;</button>
+      </div>
+      <p class="muted">Add details about your job position, tech stack, and experience level.</p>
+      <div class="form-stack mt-md">
+        <div>
+          <label class="field-label" for="ni-position">Job Role / Job Position</label>
+          <input id="ni-position" type="text" required placeholder="Ex. Full Stack Developer">
+        </div>
+        <div>
+          <label class="field-label" for="ni-desc">Job Description / Tech Stack (In Short)</label>
+          <textarea id="ni-desc" rows="3" required placeholder="Ex. Python, FastAPI, React, PostgreSQL, Docker"></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="ni-exp">Years of Experience (0-50)</label>
+          <input id="ni-exp" type="number" min="0" max="50" required value="2">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" type="button" data-close-dialog="new-interview-dialog">Cancel</button>
+        <button id="ni-submit-btn" class="btn btn-primary" type="submit">Start Interview</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG: NEW QUESTION BANK -->
+  <dialog id="new-qbank-dialog" class="modal">
+    <form id="new-qbank-form" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3>Generate Prep Questions</h3>
+        <button class="btn btn-ghost btn-sm" type="button" data-close-dialog="new-qbank-dialog">&times;</button>
+      </div>
+      <p class="muted">Create 5 tailored company &amp; topic interview questions with answers.</p>
+      <div class="form-stack mt-md">
+        <div>
+          <label class="field-label" for="qb-position">Job Role / Position</label>
+          <input id="qb-position" type="text" required placeholder="Ex. Backend Engineer">
+        </div>
+        <div>
+          <label class="field-label" for="qb-desc">Tech Stack / Description</label>
+          <textarea id="qb-desc" rows="2" required placeholder="Ex. Python, Distributed Systems, Redis"></textarea>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="qb-type">Type of Questions</label>
+            <input id="qb-type" type="text" required placeholder="Ex. System Design, DSA">
+          </div>
+          <div>
+            <label class="field-label" for="qb-company">Target Company</label>
+            <input id="qb-company" type="text" required placeholder="Ex. Google, Microsoft">
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="qb-exp">Years of Experience (0-50)</label>
+          <input id="qb-exp" type="number" min="0" max="50" required value="2">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" type="button" data-close-dialog="new-qbank-dialog">Cancel</button>
+        <button id="qb-submit-btn" class="btn btn-primary" type="submit">Generate Questions</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG: SETTINGS -->
+  <dialog id="settings-dialog" class="modal">
+    <form id="settings-form" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3>Platform Settings</h3>
+        <button class="btn btn-ghost btn-sm" type="button" data-close-dialog="settings-dialog">&times;</button>
+      </div>
+      <p class="muted">Configure your profile or add a Gemini API key for live AI generation.</p>
+      <div class="form-stack mt-md">
+        <div>
+          <label class="field-label" for="set-name">Display Name</label>
+          <input id="set-name" type="text" required>
+        </div>
+        <div>
+          <label class="field-label" for="set-email">Email</label>
+          <input id="set-email" type="email" required>
+        </div>
+        <div>
+          <label class="field-label" for="set-key">Gemini API Key <span id="set-key-status" class="muted"></span></label>
+          <input id="set-key" type="password" placeholder="Leave empty to keep current mode (or paste new key)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" type="button" data-close-dialog="settings-dialog">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
